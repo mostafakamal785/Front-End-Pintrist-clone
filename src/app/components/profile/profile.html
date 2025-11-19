@@ -1,0 +1,199 @@
+<app-navigation></app-navigation>
+
+<div class="profile-container" *ngIf="currentUser">
+  <!-- Profile Header -->
+  <div class="profile-header">
+    <div class="profile-cover" *ngIf="currentUser.coverImage">
+      <img [src]="currentUser.coverImage"
+           [alt]="currentUser.name"
+           class="cover-image">
+    </div>
+
+    <div class="profile-info">
+      <div class="profile-avatar-section">
+        <img [src]="currentUser.avatar"
+             [alt]="currentUser.name"
+             class="profile-avatar">
+        <button mat-raised-button color="primary" class="edit-btn" (click)="editProfile()">
+          <mat-icon>edit</mat-icon>
+          Edit Profile
+        </button>
+      </div>
+
+      <div class="profile-details">
+        <h1 class="profile-name">{{ currentUser.name }}</h1>
+        <p class="profile-username">@{{ currentUser.username }}</p>
+        <p class="profile-bio" *ngIf="currentUser.bio">{{ currentUser.bio }}</p>
+
+        <div class="profile-stats">
+          <div class="stat-item">
+            <span class="stat-number">{{ userStats.pins }}</span>
+            <span class="stat-label">Pins</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-number">{{ userStats.boards }}</span>
+            <span class="stat-label">Boards</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-number">{{ userStats.followers | number }}</span>
+            <span class="stat-label">Followers</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-number">{{ userStats.following }}</span>
+            <span class="stat-label">Following</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="quick-actions">
+    <button mat-raised-button color="primary" (click)="createPin()">
+      <mat-icon>add</mat-icon>
+      Create Pin
+    </button>
+    <button mat-stroked-button (click)="createBoard()">
+      <mat-icon>library_add</mat-icon>
+      Create Board
+    </button>
+  </div>
+
+  <!-- Content Tabs -->
+  <div class="profile-content">
+    <mat-tab-group [(selectedIndex)]="activeTab" (selectedTabChange)="onTabChange($event.index)">
+      <!-- Boards Tab -->
+      <mat-tab label="Boards">
+        <div class="tab-content">
+          <div class="boards-grid" *ngIf="!isLoading">
+            <mat-card *ngFor="let board of userBoards" class="board-card" (click)="onBoardClick(board)">
+              <div class="board-cover">
+                <img [src]="board.coverImage" [alt]="board.name" class="board-image">
+                <div class="board-overlay">
+                  <mat-icon>visibility</mat-icon>
+                  <span>{{ board.pinsCount || board.pinCount || 0 }}</span>
+                </div>
+                <div class="board-privacy" *ngIf="board.isPrivate">
+                  <mat-icon>lock</mat-icon>
+                </div>
+              </div>
+              <mat-card-content class="board-info">
+                <h4 class="board-title">{{ board.name }}</h4>
+                <p class="board-description">{{ board.description }}</p>
+              </mat-card-content>
+            </mat-card>
+          </div>
+
+          <div class="loading-section" *ngIf="isLoading">
+            <mat-icon>refresh</mat-icon>
+            <p>Loading boards...</p>
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- Pins Tab -->
+      <mat-tab label="Pins">
+        <div class="tab-content">
+          <div class="pins-masonry" *ngIf="!isLoading">
+            <div *ngFor="let pin of userPins" class="pin-card" (click)="onPinClick(pin)">
+              <div class="pin-image-wrapper">
+                <img [src]="pin.image" [alt]="pin.title" class="pin-image" loading="lazy">
+                <div class="pin-overlay">
+                  <button mat-icon-button class="save-btn">
+                    <mat-icon>bookmark_border</mat-icon>
+                  </button>
+                </div>
+              </div>
+              <div class="pin-info">
+                <h4 class="pin-title">{{ pin.title }}</h4>
+                <div class="pin-stats">
+                  <span class="stat-item">
+                    <mat-icon>visibility</mat-icon>
+                    {{ pin.views || 0 }}
+                  </span>
+                  <span class="stat-item">
+                    <mat-icon>bookmark</mat-icon>
+                    {{ pin.saves || pin.likers?.length || 0 }}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="loading-section" *ngIf="isLoading">
+            <mat-icon>refresh</mat-icon>
+            <p>Loading pins...</p>
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- Likes Tab -->
+      <mat-tab label="Likes">
+        <div class="tab-content">
+          <div class="pins-masonry" *ngIf="!isLoading">
+            <div *ngFor="let pin of likedPins" class="pin-card" (click)="onPinClick(pin)">
+              <div class="pin-image-wrapper">
+                <img [src]="pin.image" [alt]="pin.title" class="pin-image" loading="lazy">
+                <div class="pin-overlay">
+                  <button mat-icon-button class="save-btn">
+                    <mat-icon>favorite</mat-icon>
+                  </button>
+                </div>
+              </div>
+              <div class="pin-info">
+                <h4 class="pin-title">{{ pin.title }}</h4>
+                <div class="pin-stats">
+                  <span class="stat-item">
+                    <mat-icon>visibility</mat-icon>
+                    {{ pin.views || 0 }}
+                  </span>
+                  <span class="stat-item">
+                    <mat-icon>favorite</mat-icon>
+                    {{ pin.saves || pin.likers?.length || 0 }}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="loading-section" *ngIf="isLoading">
+            <mat-icon>refresh</mat-icon>
+            <p>Loading liked pins...</p>
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- Following Tab -->
+      <mat-tab label="Following">
+        <div class="tab-content">
+          <div class="following-grid" *ngIf="!isLoading">
+            <div *ngFor="let user of followingUsers" class="user-card">
+              <img [src]="user.avatar || user.profilePicture" [alt]="user.name" class="user-avatar">
+              <div class="user-info">
+                <h4 class="user-name">{{ user.name }}</h4>
+                <p class="user-username">@{{ user.username }}</p>
+                <p class="user-followers">{{ user.followerCount || 0 }} followers</p>
+              </div>
+              <button mat-stroked-button
+                      class="following"
+                      (click)="followUser()">
+                Following
+              </button>
+            </div>
+          </div>
+
+          <div class="loading-section" *ngIf="isLoading">
+            <mat-icon>refresh</mat-icon>
+            <p>Loading following...</p>
+          </div>
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  </div>
+</div>
+
+<!-- Loading State for Initial Load -->
+<div class="loading-container" *ngIf="!currentUser">
+  <mat-icon>refresh</mat-icon>
+  <p>Loading profile...</p>
+</div>

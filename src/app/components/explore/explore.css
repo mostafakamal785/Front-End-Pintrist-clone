@@ -1,0 +1,519 @@
+.explore-container {
+  min-height: 100vh;
+  background: #f8f9fa;
+  padding-top: 56px; /* Account for fixed header */
+}
+
+
+
+/* Search and Filters Section */
+.search-section {
+  background: white;
+  border-bottom: 1px solid #e1e1e1;
+  padding: 24px 40px;
+}
+
+.search-wrapper {
+  max-width: 600px;
+  margin: 0 auto 32px;
+}
+
+.search-bar {
+  position: relative;
+  width: 100%;
+}
+
+.search-icon {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #666;
+  font-size: 20px;
+}
+
+.search-input {
+  width: 100%;
+  padding: 16px 48px 16px 56px;
+  border: 2px solid #e1e1e1;
+  border-radius: 32px;
+  font-size: 16px;
+  background: #f8f9fa;
+  transition: all 0.2s ease;
+  outline: none;
+}
+
+.search-input:focus {
+  border-color: #e60023;
+  background: white;
+  box-shadow: 0 0 0 3px rgba(230, 0, 35, 0.1);
+}
+
+.search-bar button {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+/* Category Filters */
+.categories-section {
+  margin-top: 24px;
+}
+
+.categories-grid {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.category-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  background: #f8f9fa;
+  border: 1px solid #e1e1e1;
+  border-radius: 24px;
+  color: #333;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-size: 14px;
+}
+
+.category-chip:hover {
+  background: #e60023;
+  color: white;
+  border-color: #e60023;
+}
+
+.category-chip.active {
+  background: #e60023;
+  color: white;
+  border-color: #e60023;
+}
+
+.category-chip mat-icon {
+  font-size: 18px;
+}
+
+/* Main Content Area */
+.main-content {
+  display: flex;
+  max-width: 1400px;
+  margin: 0 auto;
+  min-height: calc(100vh - 56px - 140px); /* Account for header and search */
+}
+
+/* Sidebar */
+.sidebar {
+  width: 280px;
+  padding: 32px 24px 32px 40px;
+  background: white;
+  border-right: 1px solid #e1e1e1;
+}
+
+.sidebar-section {
+  margin-bottom: 32px;
+}
+
+.sidebar-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+  margin: 0 0 16px 0;
+}
+
+/* Trending Creators */
+.creators-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.creator-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  transition: background 0.2s ease;
+}
+
+.creator-item:hover {
+  background: #f8f9fa;
+}
+
+.creator-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.creator-info {
+  flex: 1;
+}
+
+.creator-name {
+  font-weight: 600;
+  color: #333;
+  margin: 0 0 4px 0;
+  font-size: 14px;
+}
+
+.creator-followers {
+  font-size: 12px;
+  color: #666;
+  margin: 0;
+}
+
+.follow-btn {
+  font-size: 12px;
+  padding: 6px 16px;
+  border-radius: 16px;
+}
+
+/* Popular Categories */
+.popular-categories {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.popular-category {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  color: #666;
+  font-size: 14px;
+}
+
+.popular-category mat-icon {
+  color: #e60023;
+  font-size: 20px;
+}
+
+.category-count {
+  margin-left: auto;
+  font-size: 12px;
+  color: #888;
+}
+
+/* Content Area */
+.content-area {
+  flex: 1;
+  padding: 32px 40px;
+  background: #f8f9fa;
+}
+
+/* Loading Section */
+.loading-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 20px;
+  color: #666;
+}
+
+.loading-spinner mat-icon {
+  font-size: 48px;
+  width: 48px;
+  height: 48px;
+  animation: spin 1s linear infinite;
+  margin-bottom: 20px;
+}
+
+/* Pins Section */
+.pins-section {
+  background: white;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Pins Masonry Grid */
+.pins-masonry {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(236px, 1fr));
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+/* Pin Card */
+.pin-card {
+  background: white;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  cursor: pointer;
+  position: relative;
+  break-inside: avoid;
+}
+
+.pin-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+}
+
+.pin-image-wrapper {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 16px 16px 0 0;
+}
+
+.pin-image {
+  width: 100%;
+  height: auto;
+  display: block;
+  transition: transform 0.3s ease;
+  aspect-ratio: 3/4;
+  object-fit: cover;
+}
+
+.pin-card:hover .pin-image {
+  transform: scale(1.05);
+}
+
+.pin-overlay {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.pin-card:hover .pin-overlay {
+  opacity: 1;
+}
+
+.save-btn {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  border-radius: 50%;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  transition: all 0.2s ease;
+}
+
+.save-btn:hover {
+  background: white;
+  transform: scale(1.1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+/* Pin Content */
+.pin-content {
+  padding: 16px;
+}
+
+.pin-author {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.author-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.author-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: #333;
+}
+
+.pin-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0 0 8px 0;
+  color: #333;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.pin-stats {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.stat-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  color: #666;
+}
+
+.stat-item mat-icon {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+}
+
+/* Load More */
+.load-more-section {
+  display: flex;
+  justify-content: center;
+  padding: 20px 0;
+}
+
+.load-more-btn {
+  padding: 12px 32px;
+  font-size: 16px;
+  font-weight: 600;
+  border-radius: 24px;
+  background: #e60023;
+  color: white;
+}
+
+.load-more-btn:hover {
+  background: #d1001c;
+}
+
+/* Animations */
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Responsive Design */
+@media (max-width: 1200px) {
+  .sidebar {
+    width: 240px;
+    padding: 32px 20px 32px 24px;
+  }
+
+  .content-area {
+    padding: 32px 24px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .main-content {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+    border-right: none;
+    border-bottom: 1px solid #e1e1e1;
+    padding: 24px;
+  }
+
+  .content-area {
+    padding: 24px;
+  }
+
+  .pins-masonry {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+  }
+}
+
+@media (max-width: 768px) {
+  .explore-container {
+    padding-top: 48px;
+  }
+
+  .search-section {
+    padding: 20px 24px;
+  }
+
+  .search-wrapper {
+    margin-bottom: 24px;
+  }
+
+  .categories-grid {
+    justify-content: flex-start;
+    overflow-x: auto;
+    padding-bottom: 8px;
+  }
+
+  .category-chip {
+    flex-shrink: 0;
+  }
+
+  .sidebar {
+    padding: 20px 16px;
+  }
+
+  .content-area {
+    padding: 20px 16px;
+  }
+
+  .pins-masonry {
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 10px;
+  }
+
+  .pin-content {
+    padding: 12px;
+  }
+
+  .pin-title {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .explore-container {
+    padding-top: 0;
+  }
+
+  .search-section {
+    padding: 16px;
+  }
+
+  .search-input {
+    padding: 12px 40px 12px 48px;
+    font-size: 14px;
+  }
+
+  .categories-grid {
+    gap: 6px;
+  }
+
+  .category-chip {
+    padding: 8px 16px;
+    font-size: 13px;
+  }
+
+  .sidebar {
+    padding: 16px;
+  }
+
+  .content-area {
+    padding: 16px;
+  }
+
+  .pins-masonry {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 8px;
+  }
+
+  .pin-content {
+    padding: 8px;
+  }
+
+  .pin-title {
+    font-size: 13px;
+  }
+
+  .pin-stats {
+    font-size: 12px;
+  }
+}

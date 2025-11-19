@@ -1,0 +1,97 @@
+<!-- Header -->
+<header class="header">
+  <div class="header-container">
+    <!-- Logo -->
+    <div class="logo" (click)="navigateToHome()">
+      <mat-icon class="logo-icon">palette</mat-icon>
+      <span class="logo-text">Pinterest</span>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="search-container" *ngIf="isLoggedIn">
+      <div class="search-box">
+        <mat-icon class="search-icon">search</mat-icon>
+        <input type="text" placeholder="Search for ideas" class="search-input">
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="nav-menu" *ngIf="isLoggedIn">
+      <button mat-icon-button class="nav-btn active" (click)="navigateToHome()" matTooltip="Home">
+        <mat-icon>home</mat-icon>
+      </button>
+
+      <div class="nav-spacer"></div>
+
+      <!-- Create Buttons -->
+      <button mat-stroked-button class="create-btn create-pin-btn" (click)="navigateToCreatePin()">
+        <mat-icon>add</mat-icon>
+        <span>Create Pin</span>
+      </button>
+
+      <button mat-stroked-button class="create-btn create-board-btn" (click)="navigateToCreateBoard()">
+        <mat-icon>library_add</mat-icon>
+        <span>Create Board</span>
+      </button>
+
+      <div class="nav-spacer"></div>
+
+      <button mat-icon-button class="nav-btn" matTooltip="Explore" (click)="navigateToExplore()">
+        <mat-icon>explore</mat-icon>
+      </button>
+
+      <button mat-icon-button class="nav-btn" matTooltip="Notifications">
+        <mat-icon>notifications_none</mat-icon>
+      </button>
+    </nav>
+
+    <!-- User Profile -->
+    <div class="user-profile" *ngIf="isLoggedIn">
+      <button mat-icon-button [matMenuTriggerFor]="userMenu" class="profile-btn">
+        <img [src]="currentUser?.avatar || '/assets/default-avatar.png'"
+             [alt]="currentUser?.name"
+             class="avatar">
+      </button>
+
+      <mat-menu #userMenu="matMenu" class="user-menu">
+        <div class="menu-header">
+          <img [src]="currentUser?.avatar || '/assets/default-avatar.png'"
+               [alt]="currentUser?.name"
+               class="menu-avatar">
+          <div class="menu-user-info">
+            <div class="menu-name">{{ currentUser?.name }}</div>
+            <div class="menu-username">@{{ currentUser?.username }}</div>
+          </div>
+        </div>
+        <mat-divider></mat-divider>
+        <button mat-menu-item (click)="navigateToProfile()">
+          <mat-icon>person</mat-icon>
+          <span>Profile</span>
+        </button>
+        <button mat-menu-item>
+          <mat-icon>settings</mat-icon>
+          <span>Settings</span>
+        </button>
+        <button mat-menu-item>
+          <mat-icon>help</mat-icon>
+          <span>Help</span>
+        </button>
+        <mat-divider></mat-divider>
+        <button mat-menu-item (click)="logout()">
+          <mat-icon>logout</mat-icon>
+          <span>Log out</span>
+        </button>
+      </mat-menu>
+    </div>
+
+    <!-- Auth Buttons -->
+    <div class="auth-section" *ngIf="!isLoggedIn">
+      <button mat-stroked-button (click)="router.navigate(['/login'])" class="login-btn">
+        Log in
+      </button>
+      <button mat-raised-button (click)="router.navigate(['/register'])" class="signup-btn">
+        Sign up
+      </button>
+    </div>
+  </div>
+</header>

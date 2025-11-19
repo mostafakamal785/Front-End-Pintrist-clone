@@ -1,0 +1,86 @@
+<app-navigation></app-navigation>
+
+<div class="main-container">
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- Welcome Section -->
+    <section class="welcome-section">
+      <div class="welcome-content">
+        <h1 class="welcome-title">Welcome back!</h1>
+        <p class="welcome-subtitle">Discover and save creative ideas</p>
+        <div class="quick-actions">
+          <button mat-raised-button color="primary" class="action-btn" (click)="router.navigate(['/create-pin'])">
+            <mat-icon>add</mat-icon>
+            Create Pin
+          </button>
+          <button mat-stroked-button class="action-btn" (click)="router.navigate(['/explore'])">
+            <mat-icon>explore</mat-icon>
+            Explore Ideas
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Loading State -->
+    <div *ngIf="isLoading" class="loading-section">
+      <div class="loading-spinner">
+        <mat-icon>refresh</mat-icon>
+      </div>
+      <p>Loading your feed...</p>
+    </div>
+
+    <!-- Pins Masonry Grid -->
+    <div class="pins-container" *ngIf="!isLoading">
+      <div class="pins-masonry">
+        <div class="pin-card" *ngFor="let pin of pins; trackBy: trackByPinId"
+             (click)="onPinClick(pin)">
+          <div class="pin-image-wrapper">
+            <img [src]="pin.media?.uri || pin.image"
+                 [alt]="pin.title"
+                 class="pin-image"
+                 loading="lazy">
+            <div class="pin-overlay">
+              <button mat-icon-button class="save-btn" (click)="onSavePin(pin); $event.stopPropagation()">
+                <mat-icon>bookmark_border</mat-icon>
+              </button>
+            </div>
+          </div>
+
+          <div class="pin-info">
+            <h4 class="pin-title">{{ pin.title }}</h4>
+            <div class="pin-stats">
+              <span class="stat-item">
+                <mat-icon>visibility</mat-icon>
+                {{ pin.views || 0 }}
+              </span>
+              <span class="stat-item">
+                <mat-icon>favorite</mat-icon>
+                {{ pin.likes || 0 }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Load More Button -->
+      <div class="load-more-container" *ngIf="pins.length > 0">
+        <button mat-raised-button class="load-more-btn" (click)="loadMorePins()">
+          Load More Pins
+        </button>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="!isLoading && pins.length === 0" class="empty-section">
+      <div class="empty-content">
+        <mat-icon class="empty-icon">image_not_supported</mat-icon>
+        <h2 class="empty-title">No pins yet</h2>
+        <p class="empty-description">Start exploring and saving ideas to see them here!</p>
+        <button mat-raised-button color="primary" class="explore-btn" (click)="router.navigate(['/explore'])">
+          <mat-icon>explore</mat-icon>
+          Explore Ideas
+        </button>
+      </div>
+    </div>
+  </main>
+</div>

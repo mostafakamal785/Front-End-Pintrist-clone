@@ -1,0 +1,131 @@
+<app-navigation></app-navigation>
+
+<div class="explore-container">
+  <!-- Search Section -->
+  <section class="search-section">
+    <div class="search-wrapper">
+      <div class="search-bar">
+        <mat-icon class="search-icon">search</mat-icon>
+        <input type="text"
+               [(ngModel)]="searchQuery"
+               (keyup.enter)="onSearch()"
+               placeholder="Search for ideas, creators, or boards"
+               class="search-input">
+        <button mat-icon-button *ngIf="searchQuery" (click)="searchQuery = ''; onSearch()">
+          <mat-icon>clear</mat-icon>
+        </button>
+      </div>
+    </div>
+
+    <!-- Category Filters -->
+    <div class="categories-section">
+      <div class="categories-grid">
+        <button [class.active]="selectedCategory === 'all'"
+                (click)="selectCategory('all')"
+                class="category-chip">
+          <mat-icon>home</mat-icon>
+          <span>All Pins</span>
+        </button>
+        <button [class.active]="selectedCategory === 'design'"
+                (click)="selectCategory('design')"
+                class="category-chip">
+          <mat-icon>palette</mat-icon>
+          <span>Design</span>
+        </button>
+        <button [class.active]="selectedCategory === 'photography'"
+                (click)="selectCategory('photography')"
+                class="category-chip">
+          <mat-icon>camera_alt</mat-icon>
+          <span>Photography</span>
+        </button>
+        <button [class.active]="selectedCategory === 'art'"
+                (click)="selectCategory('art')"
+                class="category-chip">
+          <mat-icon>brush</mat-icon>
+          <span>Art</span>
+        </button>
+        <button [class.active]="selectedCategory === 'food'"
+                (click)="selectCategory('food')"
+                class="category-chip">
+          <mat-icon>restaurant</mat-icon>
+          <span>Food</span>
+        </button>
+        <button [class.active]="selectedCategory === 'travel'"
+                (click)="selectCategory('travel')"
+                class="category-chip">
+          <mat-icon>flight</mat-icon>
+          <span>Travel</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content Area -->
+  <div class="main-content">
+    <!-- Content Area -->
+    <main class="content-area">
+      <!-- Loading State -->
+      <div *ngIf="isLoading" class="loading-section">
+        <div class="loading-spinner">
+          <mat-icon>refresh</mat-icon>
+        </div>
+        <p>Discovering amazing content...</p>
+      </div>
+
+      <!-- Pins Grid -->
+      <div *ngIf="!isLoading" class="pins-section">
+        <div class="pins-masonry">
+          <mat-card *ngFor="let pin of pins; trackBy: trackByPinId"
+                    (click)="onPinClick(pin)"
+                    class="pin-card">
+            <div class="pin-image-wrapper">
+              <img [src]="pin.media?.uri || pin.image" [alt]="pin.title" class="pin-image" loading="lazy">
+              <div class="pin-overlay">
+                <button mat-icon-button class="save-btn" (click)="onSavePin(pin); $event.stopPropagation()">
+                  <mat-icon>bookmark_border</mat-icon>
+                </button>
+              </div>
+            </div>
+
+            <mat-card-content class="pin-content">
+              <div class="pin-author">
+                <img [src]="pin.owner?.profilePicture || pin.author?.avatar" [alt]="pin.owner?.name || pin.author?.name" class="author-avatar">
+                <span class="author-name">{{ pin.owner?.name || pin.author?.name }}</span>
+              </div>
+
+              <h4 class="pin-title">{{ pin.title }}</h4>
+
+              <div class="pin-stats">
+                <span class="stat-item">
+                  <mat-icon>visibility</mat-icon>
+                  {{ pin.views }}
+                </span>
+                <span class="stat-item">
+                  <mat-icon>bookmark</mat-icon>
+                  {{ pin.saves }}
+                </span>
+              </div>
+            </mat-card-content>
+          </mat-card>
+        </div>
+
+        <!-- Load More -->
+        <div class="load-more-section" *ngIf="hasMorePages">
+          <button mat-raised-button
+                  class="load-more-btn"
+                  (click)="loadMorePins()"
+                  [disabled]="isLoadingMore">
+            <mat-icon *ngIf="!isLoadingMore">expand_more</mat-icon>
+            <mat-icon *ngIf="isLoadingMore" class="spinning">refresh</mat-icon>
+            {{ isLoadingMore ? 'Loading...' : 'Load More Ideas' }}
+          </button>
+        </div>
+
+        <!-- No More Content -->
+        <div class="no-more-section" *ngIf="!hasMorePages && pins.length > 0">
+          <p>You've reached the end! 🎉</p>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>

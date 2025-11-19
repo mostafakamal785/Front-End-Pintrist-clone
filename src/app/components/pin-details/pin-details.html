@@ -1,0 +1,176 @@
+<app-navigation></app-navigation>
+
+<div class="pin-details-container" *ngIf="pin">
+  <!-- Back Button -->
+  <div class="back-button">
+    <button mat-icon-button (click)="goBack()">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+  </div>
+
+  <div class="pin-details-layout">
+    <!-- Left Panel - Pin Image -->
+    <div class="left-panel">
+      <div class="pin-image-container">
+        <img [src]="pin.media?.uri || pin.image" [alt]="pin.title" class="pin-image">
+      </div>
+    </div>
+
+    <!-- Right Panel - Pin Information -->
+    <div class="right-panel">
+      <!-- Action Buttons -->
+      <div class="action-buttons">
+        <button mat-icon-button (click)="sharePin()" matTooltip="Share">
+          <mat-icon>share</mat-icon>
+        </button>
+        <button mat-icon-button (click)="reportPin()" matTooltip="Report">
+          <mat-icon>flag</mat-icon>
+        </button>
+        <button mat-raised-button
+                color="primary"
+                class="save-btn"
+                (click)="toggleSave()">
+          <mat-icon>{{ isSaved ? 'bookmark' : 'bookmark_border' }}</mat-icon>
+          {{ isSaved ? 'Saved' : 'Save' }}
+        </button>
+      </div>
+
+      <!-- Pin Content -->
+      <div class="pin-content">
+        <!-- Title -->
+        <h1 class="pin-title">{{ pin.title }}</h1>
+
+        <!-- Description -->
+        <p class="pin-description" *ngIf="pin.description">{{ pin.description }}</p>
+
+        <!-- Link -->
+        <a [href]="pin.link" target="_blank" class="pin-link" *ngIf="pin.link">
+          <mat-icon>link</mat-icon>
+          {{ pin.link }}
+        </a>
+
+        <!-- Author Info -->
+        <div class="author-section">
+          <img [src]="pin.author.avatar" [alt]="pin.author.name" class="author-avatar">
+          <div class="author-info">
+            <h3 class="author-name">{{ pin.author.name }}</h3>
+            <p class="author-username">@{{ pin.author.username }}</p>
+          </div>
+          <button mat-stroked-button
+                  [class.following]="pin.author.isFollowing"
+                  (click)="toggleFollow()">
+            {{ pin.author.isFollowing ? 'Following' : 'Follow' }}
+          </button>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-section">
+          <div class="stat-item">
+            <mat-icon>visibility</mat-icon>
+            <span>{{ pin.stats.views | number }} views</span>
+          </div>
+          <div class="stat-item">
+            <mat-icon>bookmark</mat-icon>
+            <span>{{ pin.stats.saves | number }} saves</span>
+          </div>
+          <div class="stat-item">
+            <mat-icon>share</mat-icon>
+            <span>{{ pin.stats.shares }} shares</span>
+          </div>
+          <div class="stat-item">
+            <mat-icon>comment</mat-icon>
+            <span>{{ pin.stats.comments }} comments</span>
+          </div>
+        </div>
+
+        <!-- Tags -->
+        <div class="tags-section" *ngIf="pin.tags && pin.tags.length > 0">
+          <mat-chip-set>
+            <mat-chip *ngFor="let tag of pin.tags" class="tag-chip">
+              #{{ tag }}
+            </mat-chip>
+          </mat-chip-set>
+        </div>
+
+        <!-- Upload Date -->
+        <div class="upload-date">
+          <mat-icon>schedule</mat-icon>
+          <span>Uploaded {{ pin.createdAt | date:'mediumDate' }}</span>
+        </div>
+      </div>
+
+      <!-- Comments Section -->
+      <div class="comments-section">
+        <h3 class="comments-title">Comments ({{ pin.stats.comments }})</h3>
+
+        <!-- Add Comment -->
+        <div class="add-comment">
+          <img [src]="currentUser?.avatar || 'https://picsum.photos/40/40?random=999'" alt="Your avatar" class="comment-avatar">
+          <div class="comment-input-container">
+            <input type="text"
+                   [(ngModel)]="newComment"
+                   (keyup.enter)="addComment()"
+                   placeholder="Add a comment..."
+                   class="comment-input">
+            <button mat-icon-button
+                    class="send-btn"
+                    [disabled]="!newComment.trim()"
+                    (click)="addComment()">
+              <mat-icon>send</mat-icon>
+            </button>
+          </div>
+        </div>
+
+        <!-- Comments List -->
+        <div class="comments-list">
+          <div class="comment" *ngFor="let comment of comments">
+            <img [src]="comment.author?.avatar || 'https://picsum.photos/40/40?random=999'" alt="User" class="comment-avatar">
+            <div class="comment-content">
+              <div class="comment-header">
+                <span class="comment-author">{{ comment.author?.name || 'Anonymous' }}</span>
+                <span class="comment-time">{{ comment.createdAt | date:'short' }}</span>
+              </div>
+              <p class="comment-text">{{ comment.text }}</p>
+              <div class="comment-actions">
+                <button mat-icon-button size="small">
+                  <mat-icon>favorite_border</mat-icon>
+                </button>
+                <button mat-icon-button size="small">
+                  <mat-icon>reply</mat-icon>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- No comments message -->
+          <div class="no-comments" *ngIf="comments.length === 0">
+            <mat-icon>chat_bubble_outline</mat-icon>
+            <p>No comments yet. Be the first to comment!</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Related Pins -->
+  <div class="related-section">
+    <h2 class="related-title">More like this</h2>
+    <div class="related-pins">
+      <div *ngFor="let relatedPin of relatedPins"
+           class="related-pin-card"
+           (click)="onRelatedPinClick(relatedPin)">
+        <img [src]="relatedPin.media?.uri || relatedPin.image" [alt]="relatedPin.title" class="related-pin-image">
+        <div class="related-pin-overlay">
+          <h4 class="related-pin-title">{{ relatedPin.title }}</h4>
+          <p class="related-pin-author">{{ relatedPin.author.name }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Loading State -->
+<div class="loading-container" *ngIf="!pin">
+  <mat-icon>refresh</mat-icon>
+  <p>Loading pin details...</p>
+</div>

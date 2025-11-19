@@ -1,0 +1,135 @@
+<app-navigation></app-navigation>
+
+<div class="create-pin-container">
+  <div class="create-pin-layout">
+    <!-- Left Panel - Upload Area -->
+    <div class="left-panel">
+      <div class="upload-section">
+        <!-- Drag & Drop Area -->
+        <div class="upload-zone"
+             [class.dragging]="isDragging"
+             (dragover)="onDragOver($event)"
+             (dragleave)="onDragLeave($event)"
+             (drop)="onDrop($event)"
+             *ngIf="!imagePreview">
+
+          <div class="upload-content">
+            <mat-icon class="upload-icon">cloud_upload</mat-icon>
+            <h3>Drag and drop your image here</h3>
+            <p>or <label for="file-input" class="file-link">browse to choose a file</label></p>
+            <input type="file"
+                   id="file-input"
+                   accept="image/*"
+                   (change)="onFileSelected($event)"
+                   style="display: none;">
+          </div>
+
+          <div class="upload-info">
+            <p>Supported formats: JPEG, PNG, GIF, WebP</p>
+            <p>Maximum file size: 10MB</p>
+          </div>
+        </div>
+
+        <!-- Image Preview -->
+        <div class="image-preview" *ngIf="imagePreview">
+          <img [src]="imagePreview" alt="Preview" class="preview-image">
+          <button mat-icon-button class="remove-btn" (click)="removeImage()">
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Panel - Form -->
+    <div class="right-panel">
+      <form [formGroup]="pinForm" (ngSubmit)="onSubmit()" class="pin-form">
+        <!-- Title -->
+        <mat-form-field appearance="outline" class="form-field">
+          <mat-label>Title</mat-label>
+          <input matInput
+                 formControlName="title"
+                 placeholder="Add a title"
+                 maxlength="100">
+          <mat-hint align="end">{{ pinForm.get('title')?.value?.length || 0 }}/100</mat-hint>
+          <mat-error *ngIf="pinForm.get('title')?.hasError('required')">
+            Title is required
+          </mat-error>
+        </mat-form-field>
+
+        <!-- Description -->
+        <mat-form-field appearance="outline" class="form-field">
+          <mat-label>Description (optional)</mat-label>
+          <textarea matInput
+                    formControlName="description"
+                    placeholder="Tell everyone what your Pin is about"
+                    rows="3"
+                    maxlength="500"></textarea>
+          <mat-hint align="end">{{ pinForm.get('description')?.value?.length || 0 }}/500</mat-hint>
+        </mat-form-field>
+
+        <!-- Link -->
+        <mat-form-field appearance="outline" class="form-field">
+          <mat-label>Link (optional)</mat-label>
+          <input matInput
+                 formControlName="link"
+                 placeholder="Add a destination link"
+                 type="url">
+        </mat-form-field>
+
+        <!-- Board Selection -->
+        <mat-form-field appearance="outline" class="form-field">
+          <mat-label>Board</mat-label>
+          <mat-select formControlName="boardId">
+            <mat-option *ngFor="let board of boards" [value]="board._id || board.id">
+              {{ board.name }} ({{ board.pinsCount || board.pins || 0 }} pins)
+            </mat-option>
+          </mat-select>
+          <mat-error *ngIf="pinForm.get('boardId')?.hasError('required')">
+            Please select a board
+          </mat-error>
+        </mat-form-field>
+
+        <!-- Tags -->
+        <div class="tags-section">
+          <label class="tags-label">Tags (optional)</label>
+          <mat-chip-set>
+            <mat-chip *ngFor="let tag of tags"
+                      removable="true"
+                      (removed)="removeTag(tag)">
+              {{ tag }}
+              <mat-icon matChipRemove>cancel</mat-icon>
+            </mat-chip>
+            <input placeholder="Add a tag"
+                   (keydown.enter)="addTag($event.target.value); $event.target.value = ''"
+                   (blur)="addTag($event.target.value); $event.target.value = ''"
+                   class="tag-input">
+          </mat-chip-set>
+          <p class="tags-hint">{{ tags.length }}/10 tags</p>
+        </div>
+
+        <!-- Alt Text -->
+        <mat-form-field appearance="outline" class="form-field">
+          <mat-label>Alt text (optional)</mat-label>
+          <input matInput
+                 formControlName="altText"
+                 placeholder="Describe your Pin for people with visual impairments">
+        </mat-form-field>
+
+        <!-- Action Buttons -->
+        <div class="form-actions">
+          <button mat-button type="button" (click)="router.navigate(['/home'])" class="cancel-btn">
+            Cancel
+          </button>
+          <button mat-raised-button
+                  color="primary"
+                  type="submit"
+                  [disabled]="!pinForm.valid || !selectedFile || isUploading"
+                  class="publish-btn">
+            <span *ngIf="!isUploading">Publish</span>
+            <span *ngIf="isUploading">Publishing...</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

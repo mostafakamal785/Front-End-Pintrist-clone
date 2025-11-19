@@ -1,0 +1,181 @@
+<app-navigation></app-navigation>
+
+<div class="create-board-container">
+  <div class="create-board-layout">
+    <!-- Left Panel - Board Details -->
+    <div class="left-panel">
+      <div class="board-form-section">
+        <h1 class="page-title">Create Board</h1>
+
+        <form [formGroup]="boardForm" (ngSubmit)="onSubmit()" class="board-form">
+          <!-- Board Name -->
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Board Name</mat-label>
+            <input matInput
+                   formControlName="name"
+                   placeholder="What is your board about?"
+                   maxlength="50">
+            <mat-hint align="end">{{ boardForm.get('name')?.value?.length || 0 }}/50</mat-hint>
+            <mat-error *ngIf="boardForm.get('name')?.hasError('required')">
+              Board name is required
+            </mat-error>
+          </mat-form-field>
+
+          <!-- Description -->
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Description (optional)</mat-label>
+            <textarea matInput
+                      formControlName="description"
+                      placeholder="Tell people what this board is about"
+                      rows="3"
+                      maxlength="200"></textarea>
+            <mat-hint align="end">{{ boardForm.get('description')?.value?.length || 0 }}/200</mat-hint>
+          </mat-form-field>
+
+          <!-- Category -->
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Category (optional)</mat-label>
+            <mat-select formControlName="category">
+              <mat-option *ngFor="let category of categories" [value]="category">
+                {{ category }}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <!-- Privacy Settings -->
+          <div class="privacy-section">
+            <h3 class="section-title">Privacy Settings</h3>
+
+            <div class="toggle-option">
+              <div class="toggle-info">
+                <span class="toggle-label">Keep this board secret</span>
+                <p class="toggle-description">Only you can see this board</p>
+              </div>
+              <mat-slide-toggle formControlName="isPrivate"></mat-slide-toggle>
+            </div>
+
+            <div class="toggle-option">
+              <div class="toggle-info">
+                <span class="toggle-label">Allow collaborators</span>
+                <p class="toggle-description">Let others add pins to this board</p>
+              </div>
+              <mat-slide-toggle formControlName="allowCollaborators"></mat-slide-toggle>
+            </div>
+          </div>
+
+          <!-- Tags -->
+          <div class="tags-section">
+            <label class="tags-label">Tags (optional)</label>
+            <mat-chip-set>
+              <mat-chip *ngFor="let tag of tags"
+                        removable="true"
+                        (removed)="removeTag(tag)">
+                {{ tag }}
+                <mat-icon matChipRemove>cancel</mat-icon>
+              </mat-chip>
+              <input placeholder="Add a tag"
+                     (keydown.enter)="addTag($event.target.value); $event.target.value = ''"
+                     (blur)="addTag($event.target.value); $event.target.value = ''"
+                     class="tag-input">
+            </mat-chip-set>
+            <p class="tags-hint">{{ tags.length }}/10 tags</p>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="form-actions">
+            <button mat-button type="button" (click)="router.navigate(['/profile'])" class="cancel-btn">
+              Cancel
+            </button>
+            <button mat-raised-button
+                    color="primary"
+                    type="submit"
+                    [disabled]="!boardForm.valid || isUploading"
+                    class="create-btn">
+              <span *ngIf="!isUploading">Create Board</span>
+              <span *ngIf="isUploading">Creating...</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Right Panel - Cover & Pins -->
+    <div class="right-panel">
+      <!-- Cover Image Section -->
+      <div class="cover-section">
+        <h3 class="section-title">Board Cover</h3>
+
+        <div class="cover-upload-zone"
+             [class.dragging]="isDragging"
+             (dragover)="onCoverDragOver($event)"
+             (dragleave)="onCoverDragLeave($event)"
+             (drop)="onCoverDrop($event)"
+             *ngIf="!coverPreview">
+
+          <div class="cover-upload-content">
+            <mat-icon class="upload-icon">add_photo_alternate</mat-icon>
+            <p>Drag and drop an image here</p>
+            <p>or <label for="cover-input" class="file-link">browse to choose</label></p>
+            <input type="file"
+                   id="cover-input"
+                   accept="image/*"
+                   (change)="onCoverFileSelected($event)"
+                   style="display: none;">
+          </div>
+        </div>
+
+        <div class="cover-preview" *ngIf="coverPreview">
+          <img [src]="coverPreview" alt="Cover preview" class="cover-image">
+          <button mat-icon-button class="remove-cover-btn" (click)="removeCover()">
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+      </div>
+
+      <!-- Add Pins Section -->
+      <div class="pins-section">
+        <h3 class="section-title">Add Pins to Your Board</h3>
+        <p class="section-description">Choose pins to add to your new board</p>
+
+        <!-- Selected Pins -->
+        <div class="selected-pins" *ngIf="selectedPins.length > 0">
+          <h4>Selected Pins ({{ selectedPins.length }})</h4>
+          <div class="selected-pins-grid">
+            <div *ngFor="let pin of selectedPins" class="selected-pin-item">
+              <img [src]="pin.image" [alt]="pin.title" class="selected-pin-image">
+              <button mat-icon-button class="remove-pin-btn" (click)="removeSelectedPin(pin)">
+                <mat-icon>close</mat-icon>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Available Pins -->
+        <div class="available-pins">
+          <h4>Choose from your pins</h4>
+          <div class="available-pins-grid">
+            <div *ngFor="let pin of availablePins"
+                 class="available-pin-item"
+                 [class.selected]="pin.selected"
+                 (click)="togglePinSelection(pin)">
+              <img [src]="pin.image" [alt]="pin.title" class="available-pin-image">
+              <div class="pin-overlay" *ngIf="pin.selected">
+                <mat-icon>check_circle</mat-icon>
+              </div>
+              <div class="pin-title">{{ pin.title }}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Show message if no pins available -->
+        <div class="no-pins-message" *ngIf="availablePins.length === 0">
+          <mat-icon>image_not_supported</mat-icon>
+          <p>You don't have any pins yet. Create some pins first!</p>
+          <button mat-raised-button color="primary" (click)="router.navigate(['/create-pin'])">
+            Create Your First Pin
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
